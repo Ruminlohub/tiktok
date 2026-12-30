@@ -109,6 +109,36 @@ app.get('/api/users', async (req, res) => {
   return res.json(results);
 });
 
+// Proxy avatar images so iPhone Safari & Android browsers bypass TikTok CDN blocks
+app.get('/api/avatar', async (req, res) => {
+  const imageUrl = String(req.query.url || '').trim();
+  if (!imageUrl || !imageUrl.startsWith('http')) {
+    return res.status(400).send('Invalid image URL');
+  }
+
+  try {
+    const imgRes = await fetch(imageUrl, {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Referer': 'https://www.tiktok.com/'
+      }
+    });
+
+    if (!imgRes.ok) {
+      return res.status(imgRes.status).send('Failed to fetch avatar');
+    }
+
+    const contentType = imgRes.headers.get('content-type') || 'image/jpeg';
+    const buffer = Buffer.from(await imgRes.arrayBuffer());
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.send(buffer);
+  } catch (err) {
+    return res.status(502).send('Avatar proxy error');
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
