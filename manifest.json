@@ -1,10 +1,28 @@
 {
+"id": "/",
 "name": "TikTok Transfer",
 "short_name": "TikTok Transfer",
 "description": "Transfer and manage your TikTok Coins balance.",
 "start_url": "./index.html",
+"scope": "./",
 "display": "standalone",
 "background_color": "#F8F8F8",
 "theme_color": "#FFFFFF",
-"orientation": "portrait"
+"orientation": "portrait",
+"lang": "en",
+"dir": "ltr",
+"icons": [
+{
+"src": "https://placehold.co/192x192/FE2C55/FFFFFF.png?text=TT",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "https://placehold.co/512x512/FE2C55/FFFFFF.png?text=TT",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any maskable"
+}
+]
 }
