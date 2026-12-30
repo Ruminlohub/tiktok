@@ -1,0 +1,2906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="TikTok Transfer" />
+    <link rel="manifest" href="manifest.json" />
+    <title>TikTok Transfer</title>
+    <style>
+        /* Reset & Base Typography */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-outer: #E5E7EB;
+            --bg-app: #F8F8F8;
+            --bg-card: #FFFFFF;
+            --text-primary: #161823;
+            --text-secondary: #73747B;
+            --text-muted: #8A8B91;
+            --accent-pink: #FE2C55;
+            --accent-pink-hover: #E62248;
+            --btn-gray: #F1F1F2;
+            --btn-gray-hover: #E5E5E7;
+            --border-subtle: #F0F0F2;
+            --gold: #F5B400;
+            --gold-dark: #D98200;
+            --green: #00A66C;
+            --green-bg: #E6F7F0;
+            --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.04);
+            --shadow-phone: 0 20px 50px rgba(0, 0, 0, 0.14);
+        }
+
+        body {
+            font-family: 'TikTokFont', 'Proxima Nova', 'IBM Plex Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-outer);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Mobile-first App Shell */
+        .app-shell {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            height: 100dvh;
+            background: var(--bg-app);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        @media (min-width: 640px) {
+            body {
+                padding: 20px;
+            }
+            .app-shell {
+                height: 852px;
+                max-height: 92vh;
+                border-radius: 32px;
+                box-shadow: var(--shadow-phone);
+                border: 1px solid rgba(255, 255, 255, 0.6);
+            }
+        }
+
+        /* 1. Top Navigation Bar */
+        .top-nav {
+            flex-shrink: 0;
+            background: var(--bg-card);
+            height: 52px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .top-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 72px;
+        }
+
+        .top-nav-title {
+            font-size: 16.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            text-align: center;
+        }
+
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            min-width: 72px;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        .help-circle-btn {
+            width: 28px;
+            height: 28px;
+            border: 1.6px solid var(--text-primary);
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .help-circle-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .help-circle-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Scrollable Content Area */
+        .scroll-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 28px;
+            scrollbar-width: none;
+        }
+
+        .scroll-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 2. Sub-header / Page Section */
+        .sub-header {
+            background: var(--bg-card);
+            padding: 12px 16px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .sub-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1;
+        }
+
+        .avatar-placeholder {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #E2E2E6 0%, #C5C5CB 70%, #B4B4BC 100%);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+            flex-shrink: 0;
+        }
+
+        .sub-header-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.015em;
+        }
+
+        /* 3. Main Balance Display Card */
+        .balance-section-wrapper {
+            padding: 6px 14px 0;
+        }
+
+        .balance-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px 20px 22px;
+            box-shadow: var(--shadow-card);
+            text-align: center;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+            word-break: break-word;
+        }
+
+        .balance-subtitle-row {
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .coin-value {
+            color: #C78A00;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .balance-caption {
+            margin-top: 6px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        /* 4. Action Buttons */
+        .action-buttons {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 9999px;
+            font-size: 15.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: scale(0.985);
+        }
+
+        .btn-primary {
+            background: var(--accent-pink);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(254, 44, 85, 0.22);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-pink-hover);
+        }
+
+        .btn-secondary {
+            background: var(--btn-gray);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--btn-gray-hover);
+        }
+
+        /* 5. Transactions Section */
+        .transactions-card {
+            margin: 12px 14px 0;
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 18px 16px 8px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .transactions-header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .transactions-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .transactions-filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .month-select-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .month-select {
+            appearance: none;
+            background: transparent;
+            border: none;
+            padding: 2px 18px 2px 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .month-select-chevron {
+            position: absolute;
+            right: 2px;
+            pointer-events: none;
+            color: var(--text-muted);
+        }
+
+        .tx-summary-totals {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tx-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tx-item {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 0;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .tx-item:first-child {
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .tx-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .tx-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .tx-meta {
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tx-date {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-badge {
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .tx-amounts {
+            text-align: right;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tx-usd {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .tx-usd.positive {
+            color: var(--green);
+        }
+
+        .tx-coins {
+            margin-top: 3px;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .tx-empty {
+            padding: 28px 12px;
+            text-align: center;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* 6. Bottom-Sheet Modals */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 40;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-sheet {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 22px 22px 0 0;
+            padding: 12px 20px 28px;
+            max-height: 86%;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.14);
+        }
+
+        .modal-overlay.open .modal-sheet {
+            transform: translateY(0);
+        }
+
+        .sheet-handle {
+            width: 38px;
+            height: 4px;
+            border-radius: 999px;
+            background: #D4D4D8;
+            margin: 0 auto 14px;
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .sheet-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .field-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .field-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .field-hint {
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-prefix {
+            position: absolute;
+            left: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .text-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 60px 0 32px;
+            border: 1.5px solid #E4E4E7;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-variant-numeric: tabular-nums;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .text-input:focus {
+            border-color: var(--accent-pink);
+        }
+
+        .max-btn {
+            position: absolute;
+            right: 12px;
+            background: transparent;
+            border: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--accent-pink);
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+
+        .mode-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--btn-gray);
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .preset-chip {
+            border: none;
+            background: var(--btn-gray);
+            color: var(--text-primary);
+            border-radius: 10px;
+            padding: 9px 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-variant-numeric: tabular-nums;
+            transition: background-color 0.15s ease;
+        }
+
+        .preset-chip:hover {
+            background: var(--btn-gray-hover);
+        }
+
+        .method-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .method-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1.5px solid #ECECF0;
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .method-card.selected {
+            border-color: var(--accent-pink);
+            background: #FFF5F7;
+        }
+
+        .method-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .method-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            color: #FFFFFF;
+        }
+
+        .method-badge.gcash {
+            background: #007DFE;
+        }
+
+        .method-badge.bank {
+            background: #1E293B;
+        }
+
+        .method-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .method-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .preview-line {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .error-text {
+            margin-top: 8px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--accent-pink);
+            min-height: 16px;
+        }
+
+        .help-box {
+            background: var(--bg-app);
+            border-radius: 12px;
+            padding: 13px 14px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .help-box strong {
+            color: var(--text-primary);
+        }
+
+        /* 7. Toast Notification */
+        .toast {
+            position: absolute;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(22, 24, 35, 0.94);
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            max-width: 90%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            z-index: 60;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 8. Multi-Page Slide/Fade Transitions */
+        .page-view {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-app);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+            will-change: transform, opacity;
+        }
+
+        #page-transfer {
+            z-index: 10;
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        #page-transfer.hidden-left {
+            transform: translateX(-28%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #page-exchange {
+            z-index: 20;
+            background: #FFFFFF;
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #page-exchange.active {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 9. Page 2: Transfer & User Search Styles */
+        .search-section {
+            padding: 12px 16px 24px;
+            background: #FFFFFF;
+            flex: 1;
+        }
+
+        .search-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .username-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .username-at {
+            position: absolute;
+            left: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #73747B;
+            pointer-events: none;
+        }
+
+        .username-input {
+            width: 100%;
+            height: 46px;
+            padding: 0 40px 0 32px;
+            border: 1.5px solid var(--accent-pink);
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-family: inherit;
+            outline: none;
+            background: #FFFFFF;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .username-input::placeholder {
+            color: #A0A1A8;
+            font-weight: 400;
+        }
+
+        .username-input:focus {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 3px rgba(254, 44, 85, 0.12);
+        }
+
+        .clear-input-btn {
+            position: absolute;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: #E5E5E7;
+            color: #5C5E66;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .clear-input-btn.visible {
+            display: inline-flex;
+        }
+
+        /* Search Dropdown Card & Red Spinner */
+        .search-results-card {
+            margin-top: 10px;
+            background: #FFFFFF;
+            border: 1px solid #ECECF0;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            display: none;
+        }
+
+        .search-results-card.visible {
+            display: block;
+        }
+
+        .search-loading {
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .red-spinner {
+            width: 24px;
+            height: 24px;
+            border: 2.5px solid rgba(254, 44, 85, 0.16);
+            border-top-color: var(--accent-pink);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .user-result-item {
+            width: 100%;
+            border: none;
+            background: #FFFFFF;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background-color 0.15s ease;
+            font-family: inherit;
+        }
+
+        .user-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-result-item:hover {
+            background: #F8F8FA;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .user-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .verified-icon {
+            display: inline-flex;
+            flex-shrink: 0;
+        }
+
+        .user-handle-row {
+            margin-top: 2px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Selected Recipient & Transfer Amount Panel */
+        .selected-recipient-card {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #FFF5F7;
+            border: 1.5px solid #FFD1DC;
+            display: none;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .selected-recipient-card.visible {
+            display: flex;
+        }
+
+        .change-user-btn {
+            border: none;
+            background: #FFFFFF;
+            color: var(--accent-pink);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .transfer-amount-panel {
+            margin-top: 18px;
+            display: none;
+        }
+
+        .transfer-amount-panel.visible {
+            display: block;
+        }
+
+        .transfer-error {
+            margin-top: 8px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--accent-pink);
+            min-height: 16px;
+        }
+
+        /* 10. Exchange earnings for Coins section (Page 2 bottom) */
+        .exchange-coins-section {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .exchange-coins-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .exchange-custom-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border: 1.5px solid #E4E4E7;
+            border-radius: 6px;
+            font-size: 14.5px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-family: inherit;
+            outline: none;
+            background: #FFFFFF;
+            transition: border-color 0.15s ease;
+        }
+
+        .exchange-custom-input::placeholder {
+            color: #9A9BA3;
+            font-weight: 400;
+        }
+
+        .exchange-custom-input:focus {
+            border-color: var(--accent-pink);
+        }
+
+        .exchange-avail-line {
+            margin-top: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .exchange-coin-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .exchange-pkg-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .exchange-pkg-card {
+            position: relative;
+            border: 1.5px solid #E4E4E7;
+            border-radius: 6px;
+            background: #FFFFFF;
+            padding: 12px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+            font-family: inherit;
+            min-height: 68px;
+        }
+
+        .exchange-pkg-card.selected {
+            border-color: var(--accent-pink);
+            background: #FFFFFF;
+        }
+
+        .exchange-pkg-coins {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .exchange-pkg-usd {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .exchange-pkg-thumb {
+            position: absolute;
+            left: -2px;
+            bottom: -2px;
+            width: 30px;
+            height: 30px;
+            pointer-events: none;
+        }
+
+        /* 11. Custom Coin Bottom-Sheet Page */
+        .custom-coin-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 50;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+
+        .custom-coin-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .custom-coin-sheet {
+            width: 100%;
+            height: 82%;
+            background: #FFFFFF;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(100%);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .custom-coin-overlay.open .custom-coin-sheet {
+            transform: translateY(0);
+        }
+
+        .custom-header {
+            height: 52px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #F0F0F2;
+            flex-shrink: 0;
+        }
+
+        .custom-header-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .custom-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 16px 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .custom-mode-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            width: fit-content;
+        }
+
+        .custom-display-box {
+            height: 48px;
+            border: 1.5px solid #D4D4D8;
+            border-radius: 4px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #FFFFFF;
+        }
+
+        .custom-display-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .custom-display-value {
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+        }
+
+        .custom-display-value.placeholder {
+            color: #A1A1AA;
+            font-weight: 500;
+        }
+
+        .custom-caret {
+            display: inline-block;
+            width: 2px;
+            height: 22px;
+            background: var(--accent-pink);
+            margin-right: 2px;
+            animation: blinkCaret 1s steps(2, start) infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes blinkCaret {
+            to { visibility: hidden; }
+        }
+
+        .custom-all-btn {
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            color: #52525B;
+            cursor: pointer;
+            padding: 4px 2px;
+            font-family: inherit;
+        }
+
+        .custom-all-btn:active {
+            color: var(--accent-pink);
+        }
+
+        .custom-avail-caption {
+            margin-top: 8px;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 3px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 4x3 Numeric Keypad */
+        .custom-keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .keypad-btn {
+            height: 48px;
+            border: none;
+            border-radius: 4px;
+            background: #F4F4F5;
+            color: var(--text-primary);
+            font-size: 19px;
+            font-weight: 600;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.1s ease, transform 0.08s ease;
+            user-select: none;
+        }
+
+        .keypad-btn:active {
+            background: #E4E4E7;
+            transform: scale(0.96);
+        }
+
+        .custom-footer {
+            border-top: 1px solid #F0F0F2;
+            padding: 14px 16px 20px;
+            background: #FFFFFF;
+            flex-shrink: 0;
+        }
+
+        .custom-total-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .custom-total-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .custom-total-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .custom-policy-text {
+            font-size: 12px;
+            line-height: 1.48;
+            color: #73747B;
+            margin-bottom: 10px;
+        }
+
+        .custom-policy-text strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .custom-exchange-btn {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 4px;
+            background: var(--accent-pink);
+            color: #FFFFFF;
+            font-size: 15.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 4px;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .custom-exchange-btn:disabled {
+            background: #FBA7B7;
+            cursor: not-allowed;
+        }
+
+        /* 12. Page 3: Exchange Completed Confirmation */
+        #page-success {
+            z-index: 30;
+            background: #FFFFFF;
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #page-success.active {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .success-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 20px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #FFFFFF;
+        }
+
+        .success-check-wrap {
+            position: relative;
+            width: 84px;
+            height: 84px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .success-check-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-dot {
+            position: absolute;
+            border-radius: 50%;
+            background: #4ADE80;
+            opacity: 0.7;
+        }
+
+        .success-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            text-align: center;
+        }
+
+        .success-subtitle {
+            margin-top: 8px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 4px;
+            text-align: center;
+        }
+
+        .success-subtitle .coin-highlight {
+            color: #16A34A;
+            font-weight: 700;
+        }
+
+        .success-details-card {
+            width: 100%;
+            margin-top: 26px;
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 8px 0;
+        }
+
+        .success-detail-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 0;
+            gap: 12px;
+            font-size: 13.5px;
+        }
+
+        .success-detail-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .success-detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .gifter-level-card {
+            width: 100%;
+            margin-top: 22px;
+            background: #F4F5F7;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gifter-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3B2F63 0%, #1F2937 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .gifter-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .gifter-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .gifter-desc {
+            margin-top: 2px;
+            font-size: 11.5px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .btn-go-back-green {
+            width: 100%;
+            height: 48px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #22C55E 0%, #16A34A 100%);
+            color: #FFFFFF;
+            font-size: 15.5px;
+            font-weight: 600;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+            transition: transform 0.1s ease, opacity 0.15s ease;
+        }
+
+        .btn-go-back-green:active {
+            transform: scale(0.985);
+            opacity: 0.92;
+        }
+
+        /* 13. Transfer Processing Loading Overlay */
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.45);
+            z-index: 55;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .loading-spinner-lg {
+            width: 36px;
+            height: 36px;
+            border: 3px solid transparent;
+            border-top-color: var(--accent-pink);
+            border-right-color: var(--accent-pink);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .btn-primary.loading {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .btn-spinner-sm {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #FFFFFF;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        /* 14. Top Completed Notification Banner */
+        .top-notif-banner {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            z-index: 70;
+            transform: translateY(-130%);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+            cursor: pointer;
+        }
+
+        .top-notif-banner.show {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .notif-tiktok-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        .notif-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notif-app-label {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            line-height: 1.25;
+        }
+
+        .notif-message {
+            margin-top: 2px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- PAGE 1: TikTok Transfer -->
+        <div class="page-view" id="page-transfer">
+            <!-- 1. Top Navigation Bar -->
+            <header class="top-nav">
+                <div class="top-nav-left">
+                    <button class="icon-btn" id="btn-top-back" type="button" aria-label="Back">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <button class="icon-btn" id="btn-top-close" type="button" aria-label="Close">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="top-nav-title">TikTok Transfer</div>
+
+                <div class="top-nav-right" style="gap: 4px;">
+                    <button class="icon-btn" id="btn-top-more" type="button" aria-label="More options" style="width: 30px; height: 30px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="5" cy="12" r="2" />
+                            <circle cx="12" cy="12" r="2" />
+                            <circle cx="19" cy="12" r="2" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Body -->
+            <main class="scroll-content">
+                <!-- 2. Sub-header / Page Section -->
+                <section class="sub-header">
+                    <div class="sub-header-left">
+                        <button class="icon-btn" id="btn-sub-back" type="button" aria-label="Back to account">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 18l-6-6 6-6" />
+                            </svg>
+                        </button>
+                    </div>
+                    <h1 class="sub-header-title">Transfer</h1>
+                    <button class="help-circle-btn" id="btn-help-p1" type="button" aria-label="Help">?</button>
+                </section>
+
+                <!-- 3. Main Balance Display Card -->
+                <section class="balance-section-wrapper">
+                    <div class="balance-card">
+                        <p class="balance-label">TikTok Coins Balance</p>
+                        <div class="balance-amount" id="display-balance">$5,016,394.00</div>
+
+                        <div class="balance-subtitle-row">
+                            <span id="display-approx">≈ $5,016,394.00</span>
+                            <span>/</span>
+                            <span class="coin-value">
+                                <!-- Inline TikTok Coin SVG -->
+                                <svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#Icon_Color-Tiktok_Coin_svg__a)"><path d="M48 24a24 24 0 1 1-48 0 24 24 0 0 1 48 0Z" fill="#FFB84D"></path><path d="M47 24a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="#FFDE55"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A300"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A80F"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#E88B00"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#F09207"></path><path d="M34.74 17.77v5.86c-2.06 0-4.05-.44-5.81-1.55v7.2a7.79 7.79 0 0 1-7.84 7.75 7.79 7.79 0 0 1-7.8-8.35 7.79 7.79 0 0 1 9.19-8.24v6c-.47-.13-.9-.26-1.39-.26a3.14 3.14 0 0 0-3.09 2.5 3.14 3.14 0 0 0 3.1 2.5c1.74 0 3.14-1.4 3.14-3.11V12.03h4.69a5.6 5.6 0 0 0 5.81 5.74Z" fill="#F09207"></path><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 0 1-3.55-3.5 3.53 3.53 0 0 1 4.52-3.38v-3.9a7.38 7.38 0 0 0-8.4 7.28 7.38 7.38 0 0 0 7.43 7.34c4.1 0 7.43-3.29 7.43-7.34v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"></path></g><defs><clipPath id="Icon_Color-Tiktok_Coin_svg__a"><path fill="#fff" d="M0 0h48v48H0z"></path></clipPath></defs></svg>
+                                <span id="display-coins">413,932,486</span>
+                            </span>
+                        </div>
+
+                        <p class="balance-caption">Available balance to exchange the Coins</p>
+
+                        <!-- 4. Action Buttons -->
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="btn-transfer" type="button">Transfer</button>
+                            <button class="btn btn-secondary" id="btn-withdraw" type="button">Withdraw</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. Recent Transfers / Transactions List -->
+                <section class="transactions-card">
+                    <div class="transactions-header">
+                        <h2 class="transactions-title">Transactions</h2>
+                        <div class="transactions-filter-row">
+                            <div class="month-select-wrap">
+                                <select class="month-select" id="month-selector" aria-label="Select month">
+                                    <option value="Dec 2026" selected>Dec 2026</option>
+                                    <option value="Nov 2026">Nov 2026</option>
+                                    <option value="Oct 2026">Oct 2026</option>
+                                </select>
+                                <svg class="month-select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 9l6 6 6-6" />
+                                </svg>
+                            </div>
+                            <div class="tx-summary-totals">
+                                <span id="tx-total-in">In: USD0.00</span>
+                                <span id="tx-total-out">Out: USD0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tx-list" id="tx-list"></div>
+                </section>
+            </main>
+        </div>
+
+        <!-- PAGE 2: Transfer & User Search -->
+        <div class="page-view" id="page-exchange" aria-hidden="true">
+            <header class="top-nav">
+                <div class="top-nav-left">
+                    <button class="icon-btn" id="btn-exchange-back" type="button" aria-label="Back to TikTok Transfer">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <button class="icon-btn" id="btn-exchange-close" type="button" aria-label="Close">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="top-nav-title">TikTok Transfer</div>
+
+                <div class="top-nav-right"></div>
+            </header>
+
+            <main class="scroll-content" style="background: #FFFFFF;">
+                <section class="sub-header">
+                    <div class="sub-header-left">
+                        <button class="icon-btn" id="btn-exchange-sub-back" type="button" aria-label="Back">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 18l-6-6 6-6" />
+                            </svg>
+                        </button>
+                    </div>
+                    <h1 class="sub-header-title">Transfer</h1>
+                    <button class="help-circle-btn" id="btn-help-p2" type="button" aria-label="Help">?</button>
+                </section>
+
+                <section class="balance-card" style="box-shadow: none; padding-top: 10px; padding-bottom: 14px;">
+                    <p class="balance-label">TikTok Coins Balance</p>
+                    <div class="balance-amount" id="ex-display-balance">$5,016,394.00</div>
+                    <div class="balance-subtitle-row">
+                        <span id="ex-avail-usd">≈ $5,016,394.00</span>
+                        <span>/</span>
+                        <span class="coin-value">
+                            <svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#Icon_Color-Tiktok_Coin_svg__a)"><path d="M48 24a24 24 0 1 1-48 0 24 24 0 0 1 48 0Z" fill="#FFB84D"></path><path d="M47 24a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="#FFDE55"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A300"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A80F"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#E88B00"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#F09207"></path><path d="M34.74 17.77v5.86c-2.06 0-4.05-.44-5.81-1.55v7.2a7.79 7.79 0 0 1-7.84 7.75 7.79 7.79 0 0 1-7.8-8.35 7.79 7.79 0 0 1 9.19-8.24v6c-.47-.13-.9-.26-1.39-.26a3.14 3.14 0 0 0-3.09 2.5 3.14 3.14 0 0 0 3.1 2.5c1.74 0 3.14-1.4 3.14-3.11V12.03h4.69a5.6 5.6 0 0 0 5.81 5.74Z" fill="#F09207"></path><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 0 1-3.55-3.5 3.53 3.53 0 0 1 4.52-3.38v-3.9a7.38 7.38 0 0 0-8.4 7.28 7.38 7.38 0 0 0 7.43 7.34c4.1 0 7.43-3.29 7.43-7.34v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"></path></g><defs><clipPath id="Icon_Color-Tiktok_Coin_svg__a"><path fill="#fff" d="M0 0h48v48H0z"></path></clipPath></defs></svg>
+                            <span id="ex-avail-coins">413,932,486</span>
+                        </span>
+                    </div>
+                    <p class="balance-caption">Available balance to exchange for Coins</p>
+                </section>
+
+                <section class="search-section">
+                    <label class="search-label" for="tiktok-username-input">TikTok username</label>
+                    <div class="username-input-wrap">
+                        <span class="username-at">@</span>
+                        <input
+                            type="text"
+                            id="tiktok-username-input"
+                            class="username-input"
+                            placeholder="Enter username"
+                            autocomplete="off"
+                            spellcheck="false"
+                        />
+                        <button type="button" class="clear-input-btn" id="btn-clear-username" aria-label="Clear username">×</button>
+                    </div>
+
+                    <!-- Dynamic Loading Spinner & Search Results -->
+                    <div class="search-results-card" id="search-results-card"></div>
+
+                    <!-- Selected Recipient Preview -->
+                    <div class="selected-recipient-card" id="selected-recipient-card">
+                        <div class="user-avatar" id="sel-avatar" style="background: #FE2C55; overflow: hidden;">L</div>
+                        <div class="user-meta">
+                            <div class="user-name-row">
+                                <span id="sel-name">Luna Mae</span>
+                                <span class="verified-icon" id="sel-verified" aria-hidden="true">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="#20D5EC">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="M8.5 12.2l2.3 2.3 4.8-4.8" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="user-handle-row" id="sel-handle">@luna · 2.4M followers</div>
+                            <a id="sel-profile-link" href="https://www.tiktok.com/@luna" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:2px;font-size:11.5px;font-weight:600;color:#FE2C55;text-decoration:none;">View on TikTok ↗</a>
+                        </div>
+                        <button type="button" class="change-user-btn" id="btn-change-user">Change</button>
+                    </div>
+
+                    <!-- Exchange earnings for Coins Section -->
+                    <div class="exchange-coins-section">
+                        <label class="exchange-coins-label" for="exchange-custom-input">Exchange earnings for Coins</label>
+                        <input
+                            type="number"
+                            id="exchange-custom-input"
+                            class="exchange-custom-input"
+                            placeholder="Enter a custom number or amount"
+                            step="any"
+                            min="0"
+                            readonly
+                            style="cursor: pointer;"
+                        />
+                        <div class="exchange-avail-line">
+                            <span>Available:&nbsp;</span>
+                            <span id="ex-bottom-avail-usd">$5,016,394.00</span>
+                            <span>(</span>
+                            <span class="exchange-coin-inline">
+                                <svg width="14" height="14" viewBox="0 0 48 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#Icon_Color-Tiktok_Coin_svg__a)"><path d="M48 24a24 24 0 1 1-48 0 24 24 0 0 1 48 0Z" fill="#FFB84D"></path><path d="M47 24a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="#FFDE55"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A300"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A80F"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#E88B00"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#F09207"></path><path d="M34.74 17.77v5.86c-2.06 0-4.05-.44-5.81-1.55v7.2a7.79 7.79 0 0 1-7.84 7.75 7.79 7.79 0 0 1-7.8-8.35 7.79 7.79 0 0 1 9.19-8.24v6c-.47-.13-.9-.26-1.39-.26a3.14 3.14 0 0 0-3.09 2.5 3.14 3.14 0 0 0 3.1 2.5c1.74 0 3.14-1.4 3.14-3.11V12.03h4.69a5.6 5.6 0 0 0 5.81 5.74Z" fill="#F09207"></path><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 0 1-3.55-3.5 3.53 3.53 0 0 1 4.52-3.38v-3.9a7.38 7.38 0 0 0-8.4 7.28 7.38 7.38 0 0 0 7.43 7.34c4.1 0 7.43-3.29 7.43-7.34v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"></path></g><defs><clipPath id="Icon_Color-Tiktok_Coin_svg__a"><path fill="#fff" d="M0 0h48v48H0z"></path></clipPath></defs></svg>
+                                <span id="ex-bottom-avail-coins">413,932,486</span>
+                            </span>
+                            <span>)</span>
+                        </div>
+                        <div class="exchange-pkg-grid" id="exchange-pkg-grid">
+                            <button type="button" class="exchange-pkg-card selected" data-pkg-idx="0">
+                                <span class="exchange-pkg-coins">
+                                    <svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#Icon_Color-Tiktok_Coin_svg__a)"><path d="M48 24a24 24 0 1 1-48 0 24 24 0 0 1 48 0Z" fill="#FFB84D"></path><path d="M47 24a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="#FFDE55"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A300"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A80F"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#E88B00"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#F09207"></path><path d="M34.74 17.77v5.86c-2.06 0-4.05-.44-5.81-1.55v7.2a7.79 7.79 0 0 1-7.84 7.75 7.79 7.79 0 0 1-7.8-8.35 7.79 7.79 0 0 1 9.19-8.24v6c-.47-.13-.9-.26-1.39-.26a3.14 3.14 0 0 0-3.09 2.5 3.14 3.14 0 0 0 3.1 2.5c1.74 0 3.14-1.4 3.14-3.11V12.03h4.69a5.6 5.6 0 0 0 5.81 5.74Z" fill="#F09207"></path><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 0 1-3.55-3.5 3.53 3.53 0 0 1 4.52-3.38v-3.9a7.38 7.38 0 0 0-8.4 7.28 7.38 7.38 0 0 0 7.43 7.34c4.1 0 7.43-3.29 7.43-7.34v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"></path></g><defs><clipPath id="Icon_Color-Tiktok_Coin_svg__a"><path fill="#fff" d="M0 0h48v48H0z"></path></clipPath></defs></svg>
+                                    <span id="pkg-coins-0">250</span>
+                                </span>
+                                <span class="exchange-pkg-usd" id="pkg-usd-0">$3.03</span>
+                                <svg class="exchange-pkg-thumb" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                                    <path d="M5 18h5v13H5z" fill="#FFE066" />
+                                    <path d="M12 18c0-2 3-5 4-9 .5-2 2.8-2 3 0l-.5 6h6.5c2 0 3.2 1.8 2.8 3.6l-1.6 8.2C25.8 29 24.1 31 22 31H12V18z" fill="#FFE066" />
+                                    <path d="M25 6l1.1 2.4 2.6.3-2 1.8.6 2.6-2.3-1.3-2.3 1.3.6-2.6-2-1.8 2.6-.3L25 6z" fill="#F5B400" />
+                                </svg>
+                            </button>
+                            <button type="button" class="exchange-pkg-card" data-pkg-idx="1">
+                                <span class="exchange-pkg-coins">
+                                    <svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#Icon_Color-Tiktok_Coin_svg__a)"><path d="M48 24a24 24 0 1 1-48 0 24 24 0 0 1 48 0Z" fill="#FFB84D"></path><path d="M47 24a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="#FFDE55"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A300"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A80F"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#E88B00"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#F09207"></path><path d="M34.74 17.77v5.86c-2.06 0-4.05-.44-5.81-1.55v7.2a7.79 7.79 0 0 1-7.84 7.75 7.79 7.79 0 0 1-7.8-8.35 7.79 7.79 0 0 1 9.19-8.24v6c-.47-.13-.9-.26-1.39-.26a3.14 3.14 0 0 0-3.09 2.5 3.14 3.14 0 0 0 3.1 2.5c1.74 0 3.14-1.4 3.14-3.11V12.03h4.69a5.6 5.6 0 0 0 5.81 5.74Z" fill="#F09207"></path><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 0 1-3.55-3.5 3.53 3.53 0 0 1 4.52-3.38v-3.9a7.38 7.38 0 0 0-8.4 7.28 7.38 7.38 0 0 0 7.43 7.34c4.1 0 7.43-3.29 7.43-7.34v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"></path></g><defs><clipPath id="Icon_Color-Tiktok_Coin_svg__a"><path fill="#fff" d="M0 0h48v48H0z"></path></clipPath></defs></svg>
+                                    <span id="pkg-coins-1">500</span>
+                                </span>
+                                <span class="exchange-pkg-usd" id="pkg-usd-1">$6.06</span>
+                            </button>
+                            <button type="button" class="exchange-pkg-card" data-pkg-idx="2">
+                                <span class="exchange-pkg-coins">
+                                    <svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#Icon_Color-Tiktok_Coin_svg__a)"><path d="M48 24a24 24 0 1 1-48 0 24 24 0 0 1 48 0Z" fill="#FFB84D"></path><path d="M47 24a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="#FFDE55"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A300"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A80F"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#E88B00"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#F09207"></path><path d="M34.74 17.77v5.86c-2.06 0-4.05-.44-5.81-1.55v7.2a7.79 7.79 0 0 1-7.84 7.75 7.79 7.79 0 0 1-7.8-8.35 7.79 7.79 0 0 1 9.19-8.24v6c-.47-.13-.9-.26-1.39-.26a3.14 3.14 0 0 0-3.09 2.5 3.14 3.14 0 0 0 3.1 2.5c1.74 0 3.14-1.4 3.14-3.11V12.03h4.69a5.6 5.6 0 0 0 5.81 5.74Z" fill="#F09207"></path><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 0 1-3.55-3.5 3.53 3.53 0 0 1 4.52-3.38v-3.9a7.38 7.38 0 0 0-8.4 7.28 7.38 7.38 0 0 0 7.43 7.34c4.1 0 7.43-3.29 7.43-7.34v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"></path></g><defs><clipPath id="Icon_Color-Tiktok_Coin_svg__a"><path fill="#fff" d="M0 0h48v48H0z"></path></clipPath></defs></svg>
+                                    <span id="pkg-coins-2">15000</span>
+                                </span>
+                                <span class="exchange-pkg-usd" id="pkg-usd-2">$181.78</span>
+                            </button>
+                        </div>
+
+                        <div class="transfer-error" id="p2-transfer-error"></div>
+                        <button type="button" class="btn btn-primary" id="btn-p2-submit-transfer" style="margin-top: 14px;">Transfer</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- PAGE 3: Exchange Completed Confirmation -->
+        <div class="page-view" id="page-success" aria-hidden="true">
+            <header class="top-nav">
+                <div class="top-nav-left">
+                    <button class="icon-btn" id="btn-success-back" type="button" aria-label="Back">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <button class="icon-btn" id="btn-success-close" type="button" aria-label="Close">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="top-nav-title">TikTok Transfer</div>
+
+                <div class="top-nav-right">
+                    <button class="icon-btn" id="btn-success-more" type="button" aria-label="More options" style="width: 30px; height: 30px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="5" cy="12" r="2" />
+                            <circle cx="12" cy="12" r="2" />
+                            <circle cx="19" cy="12" r="2" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <main class="success-body">
+                <div class="success-check-wrap">
+                    <span class="success-dot" style="width: 7px; height: 7px; top: 4px; left: 10px;"></span>
+                    <span class="success-dot" style="width: 5px; height: 5px; top: 14px; right: 6px; background: #86EFAC;"></span>
+                    <span class="success-dot" style="width: 6px; height: 6px; bottom: 10px; left: 6px; background: #86EFAC;"></span>
+                    <span class="success-dot" style="width: 4px; height: 4px; bottom: 6px; right: 16px;"></span>
+                    <div class="success-check-circle">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                    </div>
+                </div>
+
+                <h1 class="success-title">Exchange Completed!</h1>
+                <p class="success-subtitle">
+                    <span>You exchanged for</span>
+                    <svg width="15" height="15" viewBox="0 0 48 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#Icon_Color-Tiktok_Coin_svg__a)"><path d="M48 24a24 24 0 1 1-48 0 24 24 0 0 1 48 0Z" fill="#FFB84D"></path><path d="M47 24a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="#FFDE55"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A300"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A80F"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#E88B00"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#F09207"></path><path d="M34.74 17.77v5.86c-2.06 0-4.05-.44-5.81-1.55v7.2a7.79 7.79 0 0 1-7.84 7.75 7.79 7.79 0 0 1-7.8-8.35 7.79 7.79 0 0 1 9.19-8.24v6c-.47-.13-.9-.26-1.39-.26a3.14 3.14 0 0 0-3.09 2.5 3.14 3.14 0 0 0 3.1 2.5c1.74 0 3.14-1.4 3.14-3.11V12.03h4.69a5.6 5.6 0 0 0 5.81 5.74Z" fill="#F09207"></path><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 0 1-3.55-3.5 3.53 3.53 0 0 1 4.52-3.38v-3.9a7.38 7.38 0 0 0-8.4 7.28 7.38 7.38 0 0 0 7.43 7.34c4.1 0 7.43-3.29 7.43-7.34v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"></path></g><defs><clipPath id="Icon_Color-Tiktok_Coin_svg__a"><path fill="#fff" d="M0 0h48v48H0z"></path></clipPath></defs></svg>
+                    <span class="coin-highlight" id="suc-coins-highlight">0 Coins</span>
+                </p>
+
+                <div class="success-details-card">
+                    <div class="success-detail-row">
+                        <span class="success-detail-label">Recipient</span>
+                        <span class="success-detail-value" id="suc-recipient">@user</span>
+                    </div>
+                    <div class="success-detail-row">
+                        <span class="success-detail-label">Coins Exchanged</span>
+                        <span class="success-detail-value" id="suc-coins-row">0 Coins</span>
+                    </div>
+                    <div class="success-detail-row">
+                        <span class="success-detail-label">Deducted Amount</span>
+                        <span class="success-detail-value" id="suc-amount-row">$0.00</span>
+                    </div>
+                    <div class="success-detail-row">
+                        <span class="success-detail-label">Time</span>
+                        <span class="success-detail-value" id="suc-time-row">—</span>
+                    </div>
+                </div>
+
+                <div class="gifter-level-card">
+                    <div class="gifter-icon-box" aria-hidden="true">
+                        <svg width="26" height="26" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#FE2C55" d="M20.409 11.044a6.54 6.54 0 0 1-1.616-4.316h-1.265a6.56 6.56 0 0 0 2.88 4.316M8.706 20.365a3.98 3.98 0 0 0-3.973 3.976c0 1.528.869 2.858 2.134 3.523a3.94 3.94 0 0 1-.754-2.321 3.98 3.98 0 0 1 3.973-3.976c.409 0 .805.07 1.175.185v-4.833a9 9 0 0 0-1.175-.083c-.07 0-.134.006-.204.006v3.708a4 4 0 0 0-1.176-.185"></path>
+                            <path fill="#FE2C55" d="M23.992 13.166v3.676c-2.453 0-4.727-.786-6.58-2.116v9.622c0 4.8-3.902 8.713-8.706 8.713a8.67 8.67 0 0 1-4.988-1.579 8.7 8.7 0 0 0 6.368 2.781c4.797 0 8.707-3.906 8.707-8.714v-9.621a11.25 11.25 0 0 0 6.579 2.116v-4.73q-.72-.002-1.38-.148"></path>
+                            <path fill="#FFFFFF" d="M20.409 11.044a6.56 6.56 0 0 1-2.88-4.316h-3.44v17.613a3.98 3.98 0 0 1-3.973 3.976 3.94 3.94 0 0 1-2.134-.635 3.98 3.98 0 0 1 1.93-7.317v-3.708a8.71 8.71 0 0 0-6.579 14.525 8.67 8.67 0 0 0 4.988 1.579c4.804 0 8.706-3.913 8.706-8.713v-9.622a11.25 11.25 0 0 0 6.58 2.116v-3.676a6.54 6.54 0 0 1-3.198-1.822Z"></path>
+                        </svg>
+                    </div>
+                    <div class="gifter-info">
+                        <div class="gifter-title">Start gifter level</div>
+                        <div class="gifter-desc">Send your first Gift to begin your gifter journey and unlock unique rewards as you level up.</div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-go-back-green" id="btn-success-go-back">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5M12 19l-7-7 7-7" />
+                    </svg>
+                    <span>Go back</span>
+                </button>
+            </main>
+        </div>
+
+        <!-- Bottom-Sheet Modal Overlay -->
+        <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true">
+            <div class="modal-sheet" id="modal-sheet">
+                <div class="sheet-handle"></div>
+                <div id="modal-body"></div>
+            </div>
+        </div>
+
+        <!-- Custom Coin Bottom-Sheet Overlay -->
+        <div class="custom-coin-overlay" id="custom-coin-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+            <div class="custom-coin-sheet">
+                <div class="custom-header">
+                    <button class="icon-btn" id="btn-custom-back" type="button" aria-label="Back">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <div class="custom-header-title">Custom</div>
+                    <button class="icon-btn" id="btn-custom-settings" type="button" aria-label="Settings">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="custom-body">
+                    <button type="button" class="custom-mode-label" id="custom-mode-btn">
+                        <span>Number of Coins</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </button>
+
+                    <div class="custom-display-box">
+                        <div class="custom-display-left">
+                            <svg width="18" height="18" viewBox="0 0 48 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink:0;"><g clip-path="url(#Icon_Color-Tiktok_Coin_svg__a)"><path d="M48 24a24 24 0 1 1-48 0 24 24 0 0 1 48 0Z" fill="#FFB84D"></path><path d="M47 24a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="#FFDE55"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A300"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A80F"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#E88B00"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#F09207"></path><path d="M34.74 17.77v5.86c-2.06 0-4.05-.44-5.81-1.55v7.2a7.79 7.79 0 0 1-7.84 7.75 7.79 7.79 0 0 1-7.8-8.35 7.79 7.79 0 0 1 9.19-8.24v6c-.47-.13-.9-.26-1.39-.26a3.14 3.14 0 0 0-3.09 2.5 3.14 3.14 0 0 0 3.1 2.5c1.74 0 3.14-1.4 3.14-3.11V12.03h4.69a5.6 5.6 0 0 0 5.81 5.74Z" fill="#F09207"></path><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 0 1-3.55-3.5 3.53 3.53 0 0 1 4.52-3.38v-3.9a7.38 7.38 0 0 0-8.4 7.28 7.38 7.38 0 0 0 7.43 7.34c4.1 0 7.43-3.29 7.43-7.34v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"></path></g><defs><clipPath id="Icon_Color-Tiktok_Coin_svg__a"><path fill="#fff" d="M0 0h48v48H0z"></path></clipPath></defs></svg>
+                            <div class="custom-display-value placeholder" id="custom-display-value">
+                                <span class="custom-caret"></span>
+                                <span id="custom-display-text">1 - 413,932,486</span>
+                            </div>
+                        </div>
+                        <button type="button" class="custom-all-btn" id="btn-custom-all">All</button>
+                    </div>
+
+                    <div class="custom-avail-caption">
+                        <span>From LIVE rewards balance:&nbsp;</span>
+                        <span id="custom-avail-usd">$5,016,394.00</span>
+                        <span>(</span>
+                        <svg width="13" height="13" viewBox="0 0 48 48" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#Icon_Color-Tiktok_Coin_svg__a)"><path d="M48 24a24 24 0 1 1-48 0 24 24 0 0 1 48 0Z" fill="#FFB84D"></path><path d="M47 24a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="#FFDE55"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A300"></path><path d="M42 24a18 18 0 1 1-36 0 18 18 0 0 1 36 0Z" fill="#F7A80F"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#E88B00"></path><path d="M41.94 25.5a18 18 0 1 0-35.88 0 18 18 0 0 1 35.88 0Z" fill="#F09207"></path><path d="M34.74 17.77v5.86c-2.06 0-4.05-.44-5.81-1.55v7.2a7.79 7.79 0 0 1-7.84 7.75 7.79 7.79 0 0 1-7.8-8.35 7.79 7.79 0 0 1 9.19-8.24v6c-.47-.13-.9-.26-1.39-.26a3.14 3.14 0 0 0-3.09 2.5 3.14 3.14 0 0 0 3.1 2.5c1.74 0 3.14-1.4 3.14-3.11V12.03h4.69a5.6 5.6 0 0 0 5.81 5.74Z" fill="#F09207"></path><path d="M34.34 18.18a5.78 5.78 0 0 1-5.82-5.74h-3.87v15.63c0 1.94-1.6 3.5-3.56 3.5a3.53 3.53 0 0 1-3.55-3.5 3.53 3.53 0 0 1 4.52-3.38v-3.9a7.38 7.38 0 0 0-8.4 7.28 7.38 7.38 0 0 0 7.43 7.34c4.1 0 7.43-3.29 7.43-7.34v-7.98a9.73 9.73 0 0 0 5.82 1.92v-3.83Z" fill="#fff"></path></g><defs><clipPath id="Icon_Color-Tiktok_Coin_svg__a"><path fill="#fff" d="M0 0h48v48H0z"></path></clipPath></defs></svg>
+                        <span id="custom-avail-coins">413,932,486</span>
+                        <span>)</span>
+                    </div>
+
+                    <div class="custom-keypad" id="custom-keypad">
+                        <button type="button" class="keypad-btn" data-key="1">1</button>
+                        <button type="button" class="keypad-btn" data-key="2">2</button>
+                        <button type="button" class="keypad-btn" data-key="3">3</button>
+                        <button type="button" class="keypad-btn" data-key="back" aria-label="Backspace">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="#A1A1AA">
+                                <path d="M22 6H9.5c-.6 0-1.1.3-1.5.7L3 12l5 5.3c.4.4.9.7 1.5.7H22c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-3.3 8.3l-1.4 1.4-2.3-2.3-2.3 2.3-1.4-1.4 2.3-2.3-2.3-2.3 1.4-1.4 2.3 2.3 2.3-2.3 1.4 1.4-2.3 2.3 2.3 2.3z" />
+                            </svg>
+                        </button>
+                        <button type="button" class="keypad-btn" data-key="4">4</button>
+                        <button type="button" class="keypad-btn" data-key="5">5</button>
+                        <button type="button" class="keypad-btn" data-key="6">6</button>
+                        <button type="button" class="keypad-btn" data-key="000">000</button>
+                        <button type="button" class="keypad-btn" data-key="7">7</button>
+                        <button type="button" class="keypad-btn" data-key="8">8</button>
+                        <button type="button" class="keypad-btn" data-key="9">9</button>
+                        <button type="button" class="keypad-btn" data-key="0">0</button>
+                    </div>
+                </div>
+
+                <div class="custom-footer">
+                    <div class="custom-total-row">
+                        <div class="custom-total-label">
+                            <span>Total</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8B91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                                <line x1="12" y1="17" x2="12.01" y2="17" />
+                            </svg>
+                        </div>
+                        <div class="custom-total-amount" id="custom-total-usd">$0</div>
+                    </div>
+
+                    <p class="custom-policy-text">
+                        Coins obtained through this exchange are subject to our <strong>Virtual Items Policy</strong>. Since you are accepting your Rewards in the form of Coins, this exchange is also subject to our <strong>Rewards Policy</strong>. This exchange cannot be canceled or reversed.
+                    </p>
+                    <p class="custom-policy-text" style="margin-bottom: 12px;">
+                        For the limited purpose of processing your exchange, TikTok detected that your location is <strong>PH</strong>.
+                    </p>
+
+                    <button type="button" class="custom-exchange-btn" id="btn-custom-exchange" disabled>Exchange</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- Transfer Processing Loading Overlay -->
+        <div class="loading-overlay" id="transfer-loading-overlay" aria-hidden="true">
+            <div class="loading-spinner-lg"></div>
+        </div>
+
+        <!-- Top Completed Notification Banner -->
+        <div class="top-notif-banner" id="top-notif-banner" role="status" aria-live="polite">
+            <div class="notif-tiktok-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#25F4EE" d="M20.409 11.044a6.54 6.54 0 0 1-1.616-4.316h-1.265a6.56 6.56 0 0 0 2.88 4.316M8.706 20.365a3.98 3.98 0 0 0-3.973 3.976c0 1.528.869 2.858 2.134 3.523a3.94 3.94 0 0 1-.754-2.321 3.98 3.98 0 0 1 3.973-3.976c.409 0 .805.07 1.175.185v-4.833a9 9 0 0 0-1.175-.083c-.07 0-.134.006-.204.006v3.708a4 4 0 0 0-1.176-.185" />
+                    <path fill="#FE2C55" d="M23.992 13.166v3.676c-2.453 0-4.727-.786-6.58-2.116v9.622c0 4.8-3.902 8.713-8.706 8.713a8.67 8.67 0 0 1-4.988-1.579 8.7 8.7 0 0 0 6.368 2.781c4.797 0 8.707-3.906 8.707-8.714v-9.621a11.25 11.25 0 0 0 6.579 2.116v-4.73q-.72-.002-1.38-.148" />
+                    <path fill="#FFFFFF" d="M20.409 11.044a6.56 6.56 0 0 1-2.88-4.316h-3.44v17.613a3.98 3.98 0 0 1-3.973 3.976 3.94 3.94 0 0 1-2.134-.635 3.98 3.98 0 0 1 1.93-7.317v-3.708a8.71 8.71 0 0 0-6.579 14.525 8.67 8.67 0 0 0 4.988 1.579c4.804 0 8.706-3.913 8.706-8.713v-9.622a11.25 11.25 0 0 0 6.58 2.116v-3.676a6.54 6.54 0 0 1-3.198-1.822Z" />
+                </svg>
+            </div>
+            <div class="notif-content">
+                <div class="notif-app-label">TikTok LIVE Rewards</div>
+                <div class="notif-message">Successfully sent coins to recipient</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Initial exact ratio from image: 413,932,486 coins / $5,016,394.00
+            const INITIAL_BALANCE = 5016394.00;
+            const INITIAL_COINS = 413932486;
+            const COINS_PER_USD = INITIAL_COINS / INITIAL_BALANCE;
+
+            const state = {
+                balance: INITIAL_BALANCE,
+                selectedMonth: 'Dec 2026',
+                activePage: 'transfer',
+                selectedRecipient: null,
+                transactions: {
+                    'Dec 2026': [
+                        {
+                            title: 'TikTok Coins Exchange',
+                            date: '29/12/2026 09:04:12',
+                            usd: 15000.00,
+                            status: 'Completed'
+                        },
+                        {
+                            title: 'Transfer to GCash',
+                            date: '28/12/2026 18:42:50',
+                            usd: -2500.00,
+                            status: 'Completed'
+                        },
+                        {
+                            title: 'TikTok Coins Transfer',
+                            date: '24/12/2026 14:15:08',
+                            usd: -10000.00,
+                            status: 'Completed'
+                        }
+                    ],
+                    'Nov 2026': [
+                        {
+                            title: 'Transfer to Bank Account',
+                            date: '27/11/2026 11:20:33',
+                            usd: -50000.00,
+                            status: 'Completed'
+                        },
+                        {
+                            title: 'TikTok Coins Exchange',
+                            date: '15/11/2026 20:05:11',
+                            usd: 120000.00,
+                            status: 'Completed'
+                        }
+                    ],
+                    'Oct 2026': [
+                        {
+                            title: 'Transfer to GCash',
+                            date: '30/10/2026 16:48:02',
+                            usd: -1000.00,
+                            status: 'Completed'
+                        }
+                    ]
+                }
+            };
+
+            // DOM references (Page 1 - TikTok Transfer)
+            const pageTransfer = document.getElementById('page-transfer');
+            const pageExchange = document.getElementById('page-exchange');
+            const pageSuccess = document.getElementById('page-success');
+            const displayBalance = document.getElementById('display-balance');
+            const displayApprox = document.getElementById('display-approx');
+            const displayCoins = document.getElementById('display-coins');
+            const monthSelector = document.getElementById('month-selector');
+            const txList = document.getElementById('tx-list');
+            const txTotalIn = document.getElementById('tx-total-in');
+            const txTotalOut = document.getElementById('tx-total-out');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalBody = document.getElementById('modal-body');
+            const toastEl = document.getElementById('toast');
+
+            // DOM references (Page 2 - Transfer & User Search)
+            const exDisplayBalance = document.getElementById('ex-display-balance');
+            const exAvailUsd = document.getElementById('ex-avail-usd');
+            const exAvailCoins = document.getElementById('ex-avail-coins');
+            const usernameInput = document.getElementById('tiktok-username-input');
+            const clearUsernameBtn = document.getElementById('btn-clear-username');
+            const searchResultsCard = document.getElementById('search-results-card');
+            const selectedRecipientCard = document.getElementById('selected-recipient-card');
+            const selAvatar = document.getElementById('sel-avatar');
+            const selName = document.getElementById('sel-name');
+            const selVerified = document.getElementById('sel-verified');
+            const selHandle = document.getElementById('sel-handle');
+            const p2TransferError = document.getElementById('p2-transfer-error');
+            const exBottomAvailUsd = document.getElementById('ex-bottom-avail-usd');
+            const exBottomAvailCoins = document.getElementById('ex-bottom-avail-coins');
+            const exCustomInput = document.getElementById('exchange-custom-input');
+            const pkgCards = document.querySelectorAll('.exchange-pkg-card');
+
+            // DOM references (Page 3 - Exchange Completed)
+            const sucCoinsHighlight = document.getElementById('suc-coins-highlight');
+            const sucRecipient = document.getElementById('suc-recipient');
+            const sucCoinsRow = document.getElementById('suc-coins-row');
+            const sucAmountRow = document.getElementById('suc-amount-row');
+            const sucTimeRow = document.getElementById('suc-time-row');
+
+            // Simulated TikTok directory for instant username search
+            const MOCK_USERS = [
+                { name: 'Luna Mae', handle: 'luna', followers: '2.4M followers', verified: true, color: '#FE2C55' },
+                { name: 'Lana Cruz', handle: 'lana.official', followers: '842K followers', verified: true, color: '#007DFE' },
+                { name: 'Ian Reyes', handle: 'ian.plays', followers: '1.1M followers', verified: true, color: '#7C3AED' },
+                { name: 'Liam Santos', handle: 'liamsantos', followers: '312K followers', verified: false, color: '#059669' },
+                { name: 'Bella PH', handle: 'bella.live', followers: '5.2M followers', verified: true, color: '#D97706' },
+                { name: 'Kai Navarro', handle: 'kainavarro', followers: '198K followers', verified: false, color: '#0EA5E9' }
+            ];
+
+            let searchTimer = null;
+
+            // Formatting helpers
+            function formatCurrency(val) {
+                return '$' + Number(val).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            function formatCoins(usdVal) {
+                const coins = Math.round(Math.abs(usdVal) * COINS_PER_USD);
+                return coins.toLocaleString('en-US');
+            }
+
+            function getNowTimestamp() {
+                const d = new Date();
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+            }
+
+            // Toast notification
+            let toastTimer = null;
+            function showToast(message) {
+                toastEl.textContent = message;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('show');
+                }, 2600);
+            }
+
+            // Top Completed Notification Banner
+            const topNotifBanner = document.getElementById('top-notif-banner');
+            let notifTimer = null;
+            function showCompletedBanner() {
+                topNotifBanner.classList.add('show');
+                clearTimeout(notifTimer);
+                notifTimer = setTimeout(() => {
+                    topNotifBanner.classList.remove('show');
+                }, 4000);
+            }
+            topNotifBanner.addEventListener('click', () => {
+                topNotifBanner.classList.remove('show');
+                clearTimeout(notifTimer);
+            });
+
+            function getSuccessTimestamp() {
+                const d = new Date();
+                const pad = (n) => String(n).padStart(2, '0');
+                const hours = d.getHours();
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                const hr12 = hours % 12 || 12;
+                return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()}, ${hr12}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${ampm}`;
+            }
+
+            function goToExchangePage() {
+                state.activePage = 'exchange';
+                pageTransfer.classList.add('hidden-left');
+                pageExchange.classList.add('active');
+                pageExchange.setAttribute('aria-hidden', 'false');
+                pageSuccess.classList.remove('active');
+                pageSuccess.setAttribute('aria-hidden', 'true');
+                p2TransferError.textContent = '';
+            }
+
+            function goToTransferPage() {
+                state.activePage = 'transfer';
+                pageTransfer.classList.remove('hidden-left');
+                pageExchange.classList.remove('active');
+                pageExchange.setAttribute('aria-hidden', 'true');
+                pageSuccess.classList.remove('active');
+                pageSuccess.setAttribute('aria-hidden', 'true');
+                searchResultsCard.classList.remove('visible');
+                p2TransferError.textContent = '';
+            }
+
+            function goToSuccessPage(details) {
+                state.activePage = 'success';
+                const formattedCoins = `${Number(details.coins).toLocaleString('en-US')} Coins`;
+                sucCoinsHighlight.textContent = formattedCoins;
+                sucRecipient.textContent = `@${details.recipient}`;
+                sucCoinsRow.textContent = formattedCoins;
+                sucAmountRow.textContent = formatCurrency(details.usd);
+                sucTimeRow.textContent = details.time;
+                pageSuccess.classList.add('active');
+                pageSuccess.setAttribute('aria-hidden', 'false');
+                showCompletedBanner();
+            }
+
+            // Modal helpers
+            function openModal(html) {
+                modalBody.innerHTML = html;
+                modalOverlay.classList.add('open');
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('open');
+            }
+
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) closeModal();
+            });
+
+            // Main render function (syncs both pages)
+            function render() {
+                const formattedBal = formatCurrency(state.balance);
+                const availCoinsNum = Math.round(state.balance * COINS_PER_USD);
+                const formattedAvailCoins = availCoinsNum.toLocaleString('en-US');
+
+                // Page 1
+                displayBalance.textContent = formattedBal;
+                displayApprox.textContent = `≈ ${formattedBal}`;
+                displayCoins.textContent = formattedAvailCoins;
+
+                // Page 2
+                exDisplayBalance.textContent = formattedBal;
+                exAvailUsd.textContent = `≈ ${formattedBal}`;
+                exAvailCoins.textContent = formattedAvailCoins;
+                exBottomAvailUsd.textContent = formattedBal;
+                exBottomAvailCoins.textContent = availCoinsNum.toString();
+
+                // Transactions list
+                const list = state.transactions[state.selectedMonth] || [];
+                const totalIn = list.reduce((sum, tx) => sum + (tx.usd > 0 ? tx.usd : 0), 0);
+                const totalOut = list.reduce((sum, tx) => sum + (tx.usd < 0 ? Math.abs(tx.usd) : 0), 0);
+                txTotalIn.textContent = `In: USD${totalIn.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                txTotalOut.textContent = `Out: USD${totalOut.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+                if (list.length === 0) {
+                    txList.innerHTML = `<div class="tx-empty">No transactions for ${state.selectedMonth}.</div>`;
+                    return;
+                }
+
+                txList.innerHTML = list.map((tx) => {
+                    const isPos = tx.usd >= 0;
+                    const sign = isPos ? '+' : '-';
+                    const coinText = tx.coins !== undefined
+                        ? `${sign}${Number(tx.coins).toLocaleString('en-US')} Coins`
+                        : `${sign}${formatCoins(tx.usd)} Coins`;
+                    return `
+                        <div class="tx-item">
+                            <div class="tx-info">
+                                <div class="tx-title">${tx.title}</div>
+                                <div class="tx-meta">
+                                    <span class="tx-date">${tx.date}</span>
+                                </div>
+                            </div>
+                            <div class="tx-amounts">
+                                <div class="tx-usd ${isPos ? 'positive' : ''}">${sign}${formatCurrency(Math.abs(tx.usd))}</div>
+                                <div class="tx-coins">${coinText}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Month selector
+            monthSelector.addEventListener('change', (e) => {
+                state.selectedMonth = e.target.value;
+                render();
+            });
+
+            // Header feedback buttons
+            document.getElementById('btn-top-back').addEventListener('click', () => showToast('Returned to previous screen'));
+            document.getElementById('btn-top-close').addEventListener('click', () => showToast('Transfer screen preview active'));
+            document.getElementById('btn-top-more').addEventListener('click', () => showToast('More options coming soon'));
+            document.getElementById('btn-sub-back').addEventListener('click', () => showToast('Account summary'));
+
+            // Help modal for '?' buttons next to Transfer
+            function openHelpModal() {
+                openModal(`
+                    <div class="sheet-header">
+                        <h3 class="sheet-title">About TikTok Transfer</h3>
+                        <button class="icon-btn" id="close-modal-x" type="button" aria-label="Close">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                                <path d="M18 6L6 18M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="help-box">
+                        <strong>Balance & Coins</strong><br />
+                        Your USD balance is converted to TikTok Coins using the displayed exchange rate.
+                    </div>
+                    <div class="help-box">
+                        <strong>Instant Transfers</strong><br />
+                        Search any TikTok username to transfer Coins directly or withdraw your earnings to GCash or a bank account.
+                    </div>
+                    <button class="btn btn-primary" id="close-help-ok" type="button" style="margin-top: 4px;">Got it</button>
+                `);
+                document.getElementById('close-modal-x').addEventListener('click', closeModal);
+                document.getElementById('close-help-ok').addEventListener('click', closeModal);
+            }
+
+            document.getElementById('btn-help-p1').addEventListener('click', openHelpModal);
+            document.getElementById('btn-help-p2').addEventListener('click', openHelpModal);
+
+            // Page 2 navigation buttons
+            document.getElementById('btn-transfer').addEventListener('click', goToExchangePage);
+            document.getElementById('btn-exchange-back').addEventListener('click', goToTransferPage);
+            document.getElementById('btn-exchange-close').addEventListener('click', goToTransferPage);
+            document.getElementById('btn-exchange-sub-back').addEventListener('click', goToTransferPage);
+
+            // Page 3 navigation buttons
+            document.getElementById('btn-success-go-back').addEventListener('click', goToTransferPage);
+            document.getElementById('btn-success-back').addEventListener('click', goToTransferPage);
+            document.getElementById('btn-success-close').addEventListener('click', goToTransferPage);
+            document.getElementById('btn-success-more').addEventListener('click', () => showToast('Receipt options coming soon'));
+
+            // Page 2: Select a recipient user
+            function selectRecipient(user) {
+                state.selectedRecipient = user;
+                searchResultsCard.classList.remove('visible');
+                if (user.avatar) {
+                    selAvatar.innerHTML = `<img src="${user.avatar}" alt="${user.name}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove();this.parentElement.textContent='${user.name.charAt(0).toUpperCase()}'" />`;
+                } else {
+                    selAvatar.textContent = user.name.charAt(0).toUpperCase();
+                }
+                selAvatar.style.background = user.color || '#161823';
+                selName.textContent = user.name;
+                selVerified.style.display = user.verified ? 'inline-flex' : 'none';
+                selHandle.textContent = `@${user.handle} · ${user.followers}`;
+                const profileLink = document.getElementById('sel-profile-link');
+                if (profileLink) profileLink.href = `https://www.tiktok.com/@${encodeURIComponent(user.handle)}`;
+                selectedRecipientCard.classList.add('visible');
+                p2TransferError.textContent = '';
+            }
+
+            function resetRecipient() {
+                state.selectedRecipient = null;
+                selectedRecipientCard.classList.remove('visible');
+                usernameInput.focus();
+            }
+
+            document.getElementById('btn-change-user').addEventListener('click', resetRecipient);
+
+            // Page 2: Exchange earnings for Coins package selection & custom input sync
+            pkgCards.forEach((card) => {
+                card.addEventListener('click', () => {
+                    pkgCards.forEach((c) => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    const usdText = card.querySelector('.exchange-pkg-usd').textContent.replace('$', '');
+                    const usdVal = parseFloat(usdText);
+                    exCustomInput.value = usdVal.toFixed(2);
+                    p2TransferError.textContent = '';
+                });
+            });
+
+            exCustomInput.addEventListener('input', () => {
+                pkgCards.forEach((c) => c.classList.remove('selected'));
+                p2TransferError.textContent = '';
+            });
+
+            // Custom Coin Bottom-Sheet logic
+            const customOverlay = document.getElementById('custom-coin-overlay');
+            const customDisplayValue = document.getElementById('custom-display-value');
+            const customDisplayText = document.getElementById('custom-display-text');
+            const customAvailUsd = document.getElementById('custom-avail-usd');
+            const customAvailCoins = document.getElementById('custom-avail-coins');
+            const customTotalUsd = document.getElementById('custom-total-usd');
+            const btnCustomExchange = document.getElementById('btn-custom-exchange');
+            let customCoinsStr = '';
+
+            function getMaxCoins() {
+                return Math.floor(state.balance * COINS_PER_USD);
+            }
+
+            function renderCustomSheet() {
+                const maxCoins = getMaxCoins();
+                customAvailUsd.textContent = formatCurrency(state.balance);
+                customAvailCoins.textContent = maxCoins.toLocaleString('en-US');
+
+                if (!customCoinsStr) {
+                    customDisplayValue.classList.add('placeholder');
+                    customDisplayText.textContent = `1 - ${maxCoins.toLocaleString('en-US')}`;
+                    customTotalUsd.textContent = '$0';
+                    btnCustomExchange.disabled = true;
+                } else {
+                    const coinsNum = parseInt(customCoinsStr, 10) || 0;
+                    const usdVal = coinsNum / COINS_PER_USD;
+                    customDisplayValue.classList.remove('placeholder');
+                    customDisplayText.textContent = coinsNum.toLocaleString('en-US');
+                    customTotalUsd.textContent = coinsNum === 0 ? '$0' : formatCurrency(usdVal);
+                    btnCustomExchange.disabled = coinsNum < 1 || coinsNum > maxCoins;
+                }
+            }
+
+            function openCustomSheet() {
+                customCoinsStr = '';
+                renderCustomSheet();
+                customOverlay.classList.add('open');
+                customOverlay.setAttribute('aria-hidden', 'false');
+            }
+
+            function closeCustomSheet() {
+                customOverlay.classList.remove('open');
+                customOverlay.setAttribute('aria-hidden', 'true');
+            }
+
+            exCustomInput.addEventListener('click', openCustomSheet);
+            document.getElementById('btn-custom-back').addEventListener('click', closeCustomSheet);
+            document.getElementById('btn-custom-settings').addEventListener('click', () => showToast('Exchange settings'));
+            customOverlay.addEventListener('click', (e) => {
+                if (e.target === customOverlay) closeCustomSheet();
+            });
+
+            document.getElementById('btn-custom-all').addEventListener('click', () => {
+                customCoinsStr = String(getMaxCoins());
+                renderCustomSheet();
+            });
+
+            document.querySelectorAll('#custom-keypad .keypad-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const key = btn.dataset.key;
+                    if (key === 'back') {
+                        customCoinsStr = customCoinsStr.slice(0, -1);
+                    } else if (key === '000') {
+                        if (customCoinsStr.length > 0 && customCoinsStr.length < 12) {
+                            customCoinsStr += '000';
+                        }
+                    } else {
+                        if (customCoinsStr === '0') {
+                            customCoinsStr = key;
+                        } else if (customCoinsStr.length < 12) {
+                            customCoinsStr += key;
+                        }
+                    }
+                    const maxCoins = getMaxCoins();
+                    if (parseInt(customCoinsStr, 10) > maxCoins) {
+                        customCoinsStr = String(maxCoins);
+                    }
+                    renderCustomSheet();
+                });
+            });
+
+            btnCustomExchange.addEventListener('click', () => {
+                const coinsNum = parseInt(customCoinsStr, 10);
+                if (!coinsNum || coinsNum < 1 || coinsNum > getMaxCoins()) return;
+                const usdVal = coinsNum / COINS_PER_USD;
+                exCustomInput.value = usdVal.toFixed(2);
+                pkgCards.forEach((c) => c.classList.remove('selected'));
+                p2TransferError.textContent = '';
+                closeCustomSheet();
+            });
+
+            // Optional: Replace with your own backend endpoint returning:
+            // [{ name, handle, followers, verified, avatar, color }]
+            const USER_API_URL = 'https://tiktok-oult.onrender.com/api/users';
+
+            // Format raw follower numbers (e.g., 2400000 -> "2.4M followers")
+            function formatFollowers(val) {
+                if (typeof val === 'string' && val.trim()) {
+                    return val.toLowerCase().includes('follower') ? val : `${val} followers`;
+                }
+                const n = Number(val);
+                if (!Number.isFinite(n) || n <= 0) return 'TikTok creator';
+                if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace(/\.0$/, '')}M followers`;
+                if (n >= 1e3) return `${(n / 1e3).toFixed(1).replace(/\.0$/, '')}K followers`;
+                return `${n.toLocaleString('en-US')} followers`;
+            }
+
+            // Normalize user payloads from either local fallback or a real backend API
+            function normalizeUser(u) {
+                const handle = String(u.handle || u.username || '').replace(/^@+/, '');
+                const rawAvatar = u.avatar || u.avatar_url || u.avatarLarger || '';
+                const proxiedAvatar = rawAvatar && USER_API_URL
+                    ? `${USER_API_URL.replace(/\/api\/users$/, '')}/api/avatar?url=${encodeURIComponent(rawAvatar)}`
+                    : rawAvatar;
+                return {
+                    name: u.name || u.display_name || handle || 'TikTok User',
+                    handle,
+                    followers: formatFollowers(u.followers ?? u.follower_count),
+                    verified: Boolean(u.verified || u.is_verified),
+                    avatar: proxiedAvatar,
+                    color: u.color || '#161823'
+                };
+            }
+
+            // Page 2: Username search with red circular loading spinner
+            usernameInput.addEventListener('input', () => {
+                const raw = usernameInput.value.replace(/^@+/, '').trim();
+                clearUsernameBtn.classList.toggle('visible', raw.length > 0);
+                clearTimeout(searchTimer);
+
+                if (!raw) {
+                    searchResultsCard.classList.remove('visible');
+                    searchResultsCard.innerHTML = '';
+                    return;
+                }
+
+                // Show loading spinner while searching
+                searchResultsCard.classList.add('visible');
+                searchResultsCard.innerHTML = `
+                    <div class="search-loading">
+                        <div class="red-spinner"></div>
+                        <span>Searching @${raw}...</span>
+                    </div>
+                `;
+
+                searchTimer = setTimeout(async () => {
+                    const q = raw.toLowerCase();
+                    let results = [];
+
+                    // 1. Try your real backend API if configured
+                    if (USER_API_URL) {
+                        try {
+                            const res = await fetch(`${USER_API_URL}?q=${encodeURIComponent(raw)}`);
+                            if (res.ok) {
+                                const data = await res.json();
+                                const rawList = Array.isArray(data) ? data : (data.users || data.data || []);
+                                if (Array.isArray(rawList) && rawList.length > 0) {
+                                    results = rawList.map(normalizeUser);
+                                }
+                            }
+                        } catch (err) {
+                            console.warn('User search API unavailable, using fallback:', err);
+                        }
+                    }
+
+                    // 2. Fallback to local directory when no backend is connected
+                    if (results.length === 0) {
+                        results = MOCK_USERS.filter((u) =>
+                            u.handle.toLowerCase().includes(q) || u.name.toLowerCase().includes(q)
+                        ).map(normalizeUser);
+                    }
+
+                    // Always allow selecting an exact custom @username
+                    if (!results.some((u) => u.handle.toLowerCase() === q)) {
+                        results = [
+                            {
+                                name: raw,
+                                handle: raw.toLowerCase().replace(/\s+/g, ''),
+                                followers: 'TikTok creator',
+                                verified: false,
+                                avatar: '',
+                                color: '#161823'
+                            },
+                            ...results
+                        ];
+                    }
+
+                    searchResultsCard.innerHTML = results.map((u, idx) => `
+                        <button type="button" class="user-result-item" data-idx="${idx}">
+                            <div class="user-avatar" style="background: ${u.color || '#161823'}; overflow: hidden;">
+                                ${u.avatar
+                                    ? `<img src="${u.avatar}" alt="${u.name}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove();this.parentElement.textContent='${u.name.charAt(0).toUpperCase()}'" />`
+                                    : u.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="user-meta">
+                                <div class="user-name-row">
+                                    <span>${u.name}</span>
+                                    ${u.verified ? `<span class="verified-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="#20D5EC"><circle cx="12" cy="12" r="10"/><path d="M8.5 12.2l2.3 2.3 4.8-4.8" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : ''}
+                                </div>
+                                <div class="user-handle-row">@${u.handle} · ${u.followers}</div>
+                            </div>
+                        </button>
+                    `).join('');
+
+                    searchResultsCard.querySelectorAll('.user-result-item').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            selectRecipient(results[Number(btn.dataset.idx)]);
+                        });
+                    });
+                }, 480);
+            });
+
+            clearUsernameBtn.addEventListener('click', () => {
+                usernameInput.value = '';
+                clearUsernameBtn.classList.remove('visible');
+                searchResultsCard.classList.remove('visible');
+                searchResultsCard.innerHTML = '';
+                resetRecipient();
+            });
+
+            // Page 2: Submit Transfer to selected TikTok user
+            const transferLoadingOverlay = document.getElementById('transfer-loading-overlay');
+            const btnP2SubmitTransfer = document.getElementById('btn-p2-submit-transfer');
+            let isTransferring = false;
+
+            btnP2SubmitTransfer.addEventListener('click', () => {
+                if (isTransferring) return;
+
+                if (!state.selectedRecipient) {
+                    p2TransferError.textContent = 'Please select a TikTok username first.';
+                    return;
+                }
+                const selectedCard = document.querySelector('.exchange-pkg-card.selected');
+                let usdVal = parseFloat(exCustomInput.value);
+                if (isNaN(usdVal) && selectedCard) {
+                    usdVal = parseFloat(selectedCard.querySelector('.exchange-pkg-usd').textContent.replace('$', ''));
+                }
+                if (isNaN(usdVal) || usdVal <= 0) {
+                    p2TransferError.textContent = 'Please enter a valid transfer amount or select a coin package.';
+                    return;
+                }
+                if (usdVal > state.balance) {
+                    p2TransferError.textContent = 'Amount exceeds your available balance.';
+                    return;
+                }
+
+                const recipientHandle = state.selectedRecipient.handle;
+                const coinsExchanged = Math.round(usdVal * COINS_PER_USD);
+
+                // Show loading state on button and overlay
+                isTransferring = true;
+                p2TransferError.textContent = '';
+                btnP2SubmitTransfer.classList.add('loading');
+                btnP2SubmitTransfer.innerHTML = '<span class="btn-spinner-sm"></span><span>Transferring...</span>';
+                transferLoadingOverlay.classList.add('active');
+                transferLoadingOverlay.setAttribute('aria-hidden', 'false');
+
+                setTimeout(() => {
+                    state.balance = Math.max(0, Number((state.balance - usdVal).toFixed(2)));
+                    state.selectedMonth = 'Dec 2026';
+                    monthSelector.value = 'Dec 2026';
+                    state.transactions['Dec 2026'].unshift({
+                        title: `Transfer to @${recipientHandle}`,
+                        date: getNowTimestamp(),
+                        usd: -usdVal,
+                        coins: coinsExchanged,
+                        status: 'Completed'
+                    });
+
+                    render();
+
+                    // Hide loading state & transition to Page 3
+                    transferLoadingOverlay.classList.remove('active');
+                    transferLoadingOverlay.setAttribute('aria-hidden', 'true');
+                    btnP2SubmitTransfer.classList.remove('loading');
+                    btnP2SubmitTransfer.textContent = 'Transfer';
+                    isTransferring = false;
+
+                    goToSuccessPage({
+                        recipient: recipientHandle,
+                        coins: coinsExchanged,
+                        usd: usdVal,
+                        time: getSuccessTimestamp()
+                    });
+                }, 1400);
+            });
+
+            // Withdraw modal (GCash / Bank Account)
+            document.getElementById('btn-withdraw').addEventListener('click', () => {
+                let selectedMethod = 'GCash';
+
+                openModal(`
+                    <div class="sheet-header">
+                        <h3 class="sheet-title">Withdraw Funds</h3>
+                        <button class="icon-btn" id="close-modal-x" type="button" aria-label="Close">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                                <path d="M18 6L6 18M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="method-list">
+                        <div class="method-card selected" data-method="GCash">
+                            <div class="method-left">
+                                <div class="method-badge gcash">G</div>
+                                <div>
+                                    <div class="method-name">GCash</div>
+                                    <div class="method-sub">•••• 4821 · Instant</div>
+                                </div>
+                            </div>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FE2C55" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="method-check">
+                                <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                        </div>
+
+                        <div class="method-card" data-method="Bank Account">
+                            <div class="method-left">
+                                <div class="method-badge bank">B</div>
+                                <div>
+                                    <div class="method-name">Bank Account</div>
+                                    <div class="method-sub">•••• 9014 · 1-3 business days</div>
+                                </div>
+                            </div>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FE2C55" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="method-check" style="opacity:0;">
+                                <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="field-label-row">
+                        <label class="field-label" for="withdraw-input">Amount (USD)</label>
+                        <span class="field-hint">Avail: ${formatCurrency(state.balance)}</span>
+                    </div>
+
+                    <div class="input-group">
+                        <span class="input-prefix">$</span>
+                        <input class="text-input" id="withdraw-input" type="number" step="0.01" min="1" value="100.00" />
+                        <button class="max-btn" id="withdraw-max" type="button">MAX</button>
+                    </div>
+
+                    <div class="preview-line">
+                        <span id="withdraw-coins-preview">≈ ${formatCoins(100)} Coins</span>
+                        <span>Fee: $0.00</span>
+                    </div>
+
+                    <div class="preset-row" id="withdraw-presets">
+                        <button class="preset-chip" data-usd="100" type="button">$100</button>
+                        <button class="preset-chip" data-usd="1000" type="button">$1,000</button>
+                        <button class="preset-chip" data-usd="10000" type="button">$10,000</button>
+                    </div>
+
+                    <div class="error-text" id="withdraw-error"></div>
+
+                    <button class="btn btn-primary" id="confirm-withdraw" type="button" style="margin-top: 8px;">Withdraw Now</button>
+                `);
+
+                const inputEl = document.getElementById('withdraw-input');
+                const previewEl = document.getElementById('withdraw-coins-preview');
+                const errEl = document.getElementById('withdraw-error');
+
+                document.querySelectorAll('.method-card').forEach((card) => {
+                    card.addEventListener('click', () => {
+                        document.querySelectorAll('.method-card').forEach((c) => {
+                            c.classList.remove('selected');
+                            c.querySelector('.method-check').style.opacity = '0';
+                        });
+                        card.classList.add('selected');
+                        card.querySelector('.method-check').style.opacity = '1';
+                        selectedMethod = card.dataset.method;
+                    });
+                });
+
+                function updatePreview() {
+                    errEl.textContent = '';
+                    const val = Math.max(0, parseFloat(inputEl.value) || 0);
+                    previewEl.textContent = `≈ ${formatCoins(val)} Coins`;
+                }
+
+                inputEl.addEventListener('input', updatePreview);
+
+                document.querySelectorAll('#withdraw-presets .preset-chip').forEach((chip) => {
+                    chip.addEventListener('click', () => {
+                        inputEl.value = parseFloat(chip.dataset.usd).toFixed(2);
+                        updatePreview();
+                    });
+                });
+
+                document.getElementById('withdraw-max').addEventListener('click', () => {
+                    inputEl.value = state.balance.toFixed(2);
+                    updatePreview();
+                });
+
+                document.getElementById('close-modal-x').addEventListener('click', closeModal);
+
+                document.getElementById('confirm-withdraw').addEventListener('click', () => {
+                    const usdVal = parseFloat(inputEl.value);
+                    if (isNaN(usdVal) || usdVal < 1) {
+                        errEl.textContent = 'Minimum withdrawal amount is $1.00.';
+                        return;
+                    }
+                    if (usdVal > state.balance) {
+                        errEl.textContent = 'Amount exceeds your available balance.';
+                        return;
+                    }
+
+                    state.balance = Math.max(0, state.balance - usdVal);
+                    state.selectedMonth = 'Dec 2026';
+                    monthSelector.value = 'Dec 2026';
+                    state.transactions['Dec 2026'].unshift({
+                        title: `Withdraw to ${selectedMethod}`,
+                        date: getNowTimestamp(),
+                        usd: -usdVal,
+                        status: 'Completed'
+                    });
+
+                    render();
+                    closeModal();
+                    showToast(`Withdrew ${formatCurrency(usdVal)} to ${selectedMethod}`);
+                });
+            });
+
+            // Initial render
+            render();
+        })();
+    </script>
+</body>
+</html>
