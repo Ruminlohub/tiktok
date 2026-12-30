@@ -43,14 +43,63 @@ app.get('/', (req, res) => {
   res.json({ status: 'ok', message: 'TikTok Transfer API is running' });
 });
 
+// Attempt to fetch public TikTok profile data directly from the profile page
+async function fetchTikTokProfile(username) {
+  const cleanHandle = username.replace(/^@+/, '').trim();
+  const url = `https://www.tiktok.com/@${encodeURIComponent(cleanHandle)}`;
+
+  const response = await fetch(url, {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.9'
+    }
+  });
+
+  if (!response.ok) return null;
+
+  const html = await response.text();
+  const match = html.match(
+    /<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/
+  );
+  if (!match) return null;
+
+  const json = JSON.parse(match[1]);
+  const userInfo =
+    json?.['__DEFAULT_SCOPE__']?.['webapp.user-detail']?.userInfo;
+
+  if (!userInfo?.user) return null;
+
+  return {
+    name: userInfo.user.nickname || cleanHandle,
+    handle: userInfo.user.uniqueId || cleanHandle,
+    followers: Number(userInfo.stats?.followerCount || 0),
+    verified: Boolean(userInfo.user.verified),
+    avatar: userInfo.user.avatarLarger || userInfo.user.avatarMedium || '',
+    color: '#161823'
+  };
+}
+
 // Search users endpoint used by index.html (USER_API_URL)
-app.get('/api/users', (req, res) => {
+app.get('/api/users', async (req, res) => {
   const q = String(req.query.q || '').replace(/^@+/, '').trim().toLowerCase();
 
   if (!q) {
     return res.json([]);
   }
 
+  // 1. Try live TikTok public profile lookup
+  try {
+    const liveUser = await fetchTikTokProfile(q);
+    if (liveUser) {
+      return res.json([liveUser]);
+    }
+  } catch (err) {
+    console.warn('Live TikTok lookup failed:', err.message);
+  }
+
+  // 2. Fallback to local directory
   const results = USERS.filter(
     (u) =>
       u.handle.toLowerCase().includes(q) ||
