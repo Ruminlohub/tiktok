@@ -2121,56 +2121,86 @@
             const INITIAL_BALANCE = 5016394.00;
             const INITIAL_COINS = 413932486;
             const COINS_PER_USD = INITIAL_COINS / INITIAL_BALANCE;
+            const STORAGE_KEY = 'tiktok_transfer_state_v1';
+
+            const DEFAULT_TRANSACTIONS = {
+                'Dec 2026': [
+                    {
+                        title: 'TikTok Coins Exchange',
+                        date: '29/12/2026 09:04:12',
+                        usd: 15000.00,
+                        status: 'Completed'
+                    },
+                    {
+                        title: 'Transfer to GCash',
+                        date: '28/12/2026 18:42:50',
+                        usd: -2500.00,
+                        status: 'Completed'
+                    },
+                    {
+                        title: 'TikTok Coins Transfer',
+                        date: '24/12/2026 14:15:08',
+                        usd: -10000.00,
+                        status: 'Completed'
+                    }
+                ],
+                'Nov 2026': [
+                    {
+                        title: 'Transfer to Bank Account',
+                        date: '27/11/2026 11:20:33',
+                        usd: -50000.00,
+                        status: 'Completed'
+                    },
+                    {
+                        title: 'TikTok Coins Exchange',
+                        date: '15/11/2026 20:05:11',
+                        usd: 120000.00,
+                        status: 'Completed'
+                    }
+                ],
+                'Oct 2026': [
+                    {
+                        title: 'Transfer to GCash',
+                        date: '30/10/2026 16:48:02',
+                        usd: -1000.00,
+                        status: 'Completed'
+                    }
+                ]
+            };
+
+            function loadSavedState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (typeof parsed.balance === 'number' && parsed.transactions) {
+                            return parsed;
+                        }
+                    }
+                } catch (e) {}
+                return {
+                    balance: INITIAL_BALANCE,
+                    transactions: JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS))
+                };
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        balance: state.balance,
+                        transactions: state.transactions
+                    }));
+                } catch (e) {}
+            }
+
+            const saved = loadSavedState();
 
             const state = {
-                balance: INITIAL_BALANCE,
+                balance: saved.balance,
                 selectedMonth: 'Dec 2026',
                 activePage: 'transfer',
                 selectedRecipient: null,
-                transactions: {
-                    'Dec 2026': [
-                        {
-                            title: 'TikTok Coins Exchange',
-                            date: '29/12/2026 09:04:12',
-                            usd: 15000.00,
-                            status: 'Completed'
-                        },
-                        {
-                            title: 'Transfer to GCash',
-                            date: '28/12/2026 18:42:50',
-                            usd: -2500.00,
-                            status: 'Completed'
-                        },
-                        {
-                            title: 'TikTok Coins Transfer',
-                            date: '24/12/2026 14:15:08',
-                            usd: -10000.00,
-                            status: 'Completed'
-                        }
-                    ],
-                    'Nov 2026': [
-                        {
-                            title: 'Transfer to Bank Account',
-                            date: '27/11/2026 11:20:33',
-                            usd: -50000.00,
-                            status: 'Completed'
-                        },
-                        {
-                            title: 'TikTok Coins Exchange',
-                            date: '15/11/2026 20:05:11',
-                            usd: 120000.00,
-                            status: 'Completed'
-                        }
-                    ],
-                    'Oct 2026': [
-                        {
-                            title: 'Transfer to GCash',
-                            date: '30/10/2026 16:48:02',
-                            usd: -1000.00,
-                            status: 'Completed'
-                        }
-                    ]
-                }
+                transactions: saved.transactions
             };
 
             // DOM references (Page 1 - TikTok Transfer)
@@ -2389,7 +2419,35 @@
             // Header feedback buttons
             document.getElementById('btn-top-back').addEventListener('click', () => showToast('Returned to previous screen'));
             document.getElementById('btn-top-close').addEventListener('click', () => showToast('Transfer screen preview active'));
-            document.getElementById('btn-top-more').addEventListener('click', () => showToast('More options coming soon'));
+            document.getElementById('btn-top-more').addEventListener('click', () => {
+                openModal(`
+                    <div class="sheet-header">
+                        <h3 class="sheet-title">Options</h3>
+                        <button class="icon-btn" id="close-modal-x" type="button" aria-label="Close">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                                <path d="M18 6L6 18M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="help-box">
+                        Your current balance and transactions are automatically saved even when you refresh or close the app.
+                    </div>
+                    <button class="btn btn-primary" id="btn-reset-balance" type="button" style="margin-bottom: 10px;">Refresh / Reset Balance</button>
+                    <button class="btn btn-secondary" id="close-options-cancel" type="button">Cancel</button>
+                `);
+                document.getElementById('close-modal-x').addEventListener('click', closeModal);
+                document.getElementById('close-options-cancel').addEventListener('click', closeModal);
+                document.getElementById('btn-reset-balance').addEventListener('click', () => {
+                    state.balance = INITIAL_BALANCE;
+                    state.transactions = JSON.parse(JSON.stringify(DEFAULT_TRANSACTIONS));
+                    state.selectedMonth = 'Dec 2026';
+                    monthSelector.value = 'Dec 2026';
+                    saveState();
+                    render();
+                    closeModal();
+                    showToast('Balance refreshed to $5,016,394.00');
+                });
+            });
             document.getElementById('btn-sub-back').addEventListener('click', () => showToast('Account summary'));
 
             // Help modal for '?' buttons next to Transfer
@@ -2746,6 +2804,7 @@
                         status: 'Completed'
                     });
 
+                    saveState();
                     render();
 
                     // Hide loading state & transition to Page 3
@@ -2892,6 +2951,7 @@
                         status: 'Completed'
                     });
 
+                    saveState();
                     render();
                     closeModal();
                     showToast(`Withdrew ${formatCurrency(usdVal)} to ${selectedMethod}`);
@@ -2900,6 +2960,13 @@
 
             // Initial render
             render();
+
+            // Register Service Worker for PWA / PWABuilder
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js').catch(() => {});
+                });
+            }
         })();
     </script>
 </body>
